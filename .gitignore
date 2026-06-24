@@ -7,3 +7,7 @@ dist/
 .vscode/
 *.local
 .workbuddy/
+.omc/
+AGENTS.md
+src/**/AGENTS.md
+tsconfig.tsbuildinfo

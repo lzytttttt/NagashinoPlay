@@ -9,6 +9,8 @@ interface Props {
   casualty: number    // 0~1
   routed: boolean
   scale?: number      // 缩放（地图态 0.5，特写态 1）
+  moving?: boolean    // 行军中
+  seed?: number       // 确定性散点种子
 }
 
 const UNIT_SYMBOL: Record<UnitType, string> = {
@@ -16,26 +18,26 @@ const UNIT_SYMBOL: Record<UnitType, string> = {
   kiba: '#u-kiba', hatamoto: '#u-hatamoto', defeat: '#u-defeat',
 }
 const FACTION_COLOR: Record<Faction, string> = { oda: 'var(--oda)', tokugawa: 'var(--tokugawa)', takeda: 'var(--takeda)' }
+const UNIT_STYLE = { transition: 'opacity .8s ease, transform 1s ease, filter .8s ease' }
+/** Deterministic per-index rotation for fallen units (avoids Math.random() in render) */
+const fallRotation = (i: number) => -15 - ((i * 7 + 13) % 20)
 
 /** 兵种集群：按配比铺 use 实例，伤亡灰化倒伏 */
-export default function UnitCluster({ type, faction, count, cx, cy, casualty, routed, scale = 0.5 }: Props) {
+export default function UnitCluster({ type, faction, count, cx, cy, casualty, routed, scale = 0.5, moving = false, seed = 0 }: Props) {
   const color = FACTION_COLOR[faction]
   const w = 60 * scale
   const h = 80 * scale
-  // 排成网格
-  const cols = Math.ceil(Math.sqrt(count))
-  const rows = Math.ceil(count / cols)
   const gap = w * 0.9
-  const startX = cx - (cols - 1) * gap / 2 - w / 2
-  const startY = cy - (rows - 1) * gap * 0.7 / 2 - h / 2
+
+  const unitClass = moving ? 'marching unit-interactive' : 'unit-interactive'
 
   const instances = []
   for (let i = 0; i < count; i++) {
-    const col = i % cols
-    const row = Math.floor(i / cols)
-    const x = startX + col * gap
-    const y = startY + row * gap * 0.7
-    // 按 casualty 比例决定该实例是否倒伏/灰化
+    // Sunflower spiral scatter (golden angle)
+    const angle = (i * 2.399) + seed
+    const r = Math.sqrt(i) * gap * 0.4
+    const x = cx + r * Math.cos(angle) + Math.sin(i * 7.7) * gap * 0.15
+    const y = cy + r * Math.sin(angle) + Math.sin(i * 7.7) * gap * 0.15
     const isCasualty = i / count < casualty
     const useType = routed && isCasualty ? '#u-defeat' : UNIT_SYMBOL[type]
     instances.push(
@@ -46,9 +48,9 @@ export default function UnitCluster({ type, faction, count, cx, cy, casualty, ro
         y={y}
         width={w}
         height={h}
-        className={`unit${isCasualty ? ' casualty' : ''}`}
-        style={{ color, transition: 'opacity .8s ease, transform 1s ease, filter .8s ease' }}
-        transform={routed && isCasualty ? `rotate(${-15 - Math.random() * 20} ${x + w / 2} ${y + h})` : undefined}
+        className={`${unitClass}${isCasualty ? ' casualty' : ''}`}
+        style={{ color, ...UNIT_STYLE }}
+        transform={routed && isCasualty ? `rotate(${fallRotation(i)} ${x + w / 2} ${y + h})` : undefined}
       />
     )
   }

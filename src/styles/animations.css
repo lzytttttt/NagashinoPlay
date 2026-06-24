@@ -86,3 +86,81 @@
 @keyframes draw-stroke{
   to{stroke-dashoffset:0;}
 }
+
+/* ============ v2.1 新增动画 ============ */
+
+/* 河水流动 */
+@keyframes river-flow{
+  0%{stroke-dashoffset:0;}
+  100%{stroke-dashoffset:-120;}
+}
+.river-flow{stroke-dasharray:30 20;animation:river-flow 3s linear infinite;}
+
+/* 远山云雾漂移 */
+@keyframes cloud-drift{
+  0%{transform:translateX(0);}
+  50%{transform:translateX(60px);}
+  100%{transform:translateX(0);}
+}
+.cloud-drift{animation:cloud-drift 18s ease-in-out infinite;}
+.cloud-drift-slow{animation:cloud-drift 28s ease-in-out infinite;}
+
+/* 草丛摆动 */
+@keyframes grass-sway{
+  0%,100%{transform:skewX(0deg);}
+  33%{transform:skewX(3deg);}
+  66%{transform:skewX(-2deg);}
+}
+.grass-sway{animation:grass-sway 4s ease-in-out infinite;transform-origin:bottom;}
+
+/* 行军微振荡 */
+@keyframes march{
+  0%,100%{transform:translateY(0);}
+  25%{transform:translateY(-1.5px);}
+  75%{transform:translateY(1px);}
+}
+.marching{animation:march .6s ease-in-out infinite;}
+
+/* 行军尘土尾迹 */
+@keyframes dust-trail{
+  0%{opacity:.5;transform:scale(.6);}
+  100%{opacity:0;transform:scale(1.8);}
+}
+
+/* 镜头推进/拉远 */
+@keyframes zoom-in{
+  0%{transform:scale(1);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+@keyframes zoom-out{
+  0%{transform:scale(1);opacity:1;}
+  100%{transform:scale(1);opacity:0;}
+}
+.zoom-enter{animation:zoom-in .8s cubic-bezier(.4,0,.2,1) forwards;}
+.zoom-exit{animation:zoom-out .6s cubic-bezier(.4,0,.2,1) forwards;}
+
+/* 镜头缩放（特写层用 transform scale 替代 opacity） */
+.closeup-layer{opacity:0;pointer-events:none;
+  transform:scale(1.6);transform-origin:center center;
+  transition:opacity .8s ease,transform .8s cubic-bezier(.4,0,.2,1);}
+.closeup-layer.active{opacity:1;transform:scale(1);pointer-events:auto;}
+
+/* Tooltip 浮现 */
+@keyframes tooltip-pop{
+  0%{opacity:0;transform:translateY(4px);}
+  100%{opacity:1;transform:translateY(0);}
+}
+
+/* 地标高亮脉动 */
+@keyframes landmark-pulse{
+  0%,100%{stroke-opacity:.5;stroke-width:2;}
+  50%{stroke-opacity:1;stroke-width:3.5;}
+}
+.landmark-highlight{animation:landmark-pulse 2s ease-in-out infinite;cursor:pointer;}
+
+/* 阵型云呼吸 */
+@keyframes formation-breathe{
+  0%,100%{opacity:.18;rx:inherit;}
+  50%{opacity:.25;}
+}
+.formation-cloud{animation:formation-breathe 4s ease-in-out infinite;}
