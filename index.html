@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长篠之战 · 天正三年五月二十一日</title>
+<style>
+/* ============ :root 浮世绘水墨色板 ============ */
+:root{
+  --paper:#ece2cf; --paper-dark:#d9ccb0; --paper-warp:#c9b894;
+  --ink-deep:#14110d; --ink-mid:#3d3830; --ink-light:#7a7268; --ink-mist:#b8ad9c;
+  --vermilion:#c0392b; --vermilion-dark:#8e2a20; --vermilion-bright:#e85a3c;
+  --gold:#b08d57;
+  --oda:#2c4a6b; --tokugawa:#3a5f47; --takeda:#9e2b25;
+  --river:#5d6b7a; --text:#2a2018; --text-mute:#6b5d48;
+  --serif:Georgia,'Times New Roman','Songti SC','STSong',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:var(--serif);color:var(--text)}
+body{position:relative;display:grid;
+  grid-template-rows:auto 1fr auto auto;
+  grid-template-columns:1fr 320px;
+  grid-template-areas:
+    "header header"
+    "stage commentary"
+    "timeline timeline"
+    "legend legend";
+}
+
+/* ============ 纸纹背景 z0 ============ */
+.bg-paper{position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(201,184,148,.25), transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(180,160,120,.18), transparent 55%),
+    var(--paper);
+}
+.bg-paper::after{content:"";position:absolute;inset:0;opacity:.06;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.79 0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ============ 标题区 z30 ============ */
+header.title{grid-area:header;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 26px 8px;border-bottom:1px solid rgba(20,17,13,.18);
+  background:linear-gradient(180deg,rgba(217,204,176,.5),transparent);}
+.title-jp{writing-mode:vertical-rl;font-size:26px;letter-spacing:.3em;color:var(--ink-deep);
+  font-weight:bold;text-shadow:0 1px 0 rgba(255,255,255,.4);max-height:62px;}
+.title-main{flex:1;text-align:center;}
+.title-main h1{font-size:27px;letter-spacing:.18em;color:var(--ink-deep);font-weight:bold;}
+.title-main .sub{font-size:12.5px;color:var(--text-mute);letter-spacing:.25em;margin-top:3px;}
+.title-seal{width:54px;height:54px;border-radius:8px;background:var(--vermilion);color:#f4ecd8;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:bold;
+  writing-mode:vertical-rl;letter-spacing:.2em;box-shadow:0 2px 6px rgba(142,42,32,.4);
+  transform:rotate(-3deg);border:1.5px solid var(--vermilion-dark);}
+
+/* ============ 主舞台 z20 ============ */
+main.stage{grid-area:stage;position:relative;overflow:hidden;z-index:20;
+  border-right:1px solid rgba(20,17,13,.12);}
+main.stage svg.map,main.stage svg.closeup{position:absolute;inset:0;width:100%;height:100%;}
+svg.closeup{z-index:21;opacity:0;pointer-events:none;transition:opacity 1s ease;}
+svg.closeup.active{opacity:1;}
+canvas.particles{position:absolute;inset:0;z-index:22;pointer-events:none;}
+
+/* 地图元素过渡基线 */
+.map g [data-node-show]{opacity:0;transition:opacity 1s ease,transform 1.2s ease;}
+
+/* ============ 解说面板 z25 ============ */
+aside.commentary{grid-area:commentary;z-index:25;background:var(--paper-dark);
+  padding:18px 20px;overflow-y:auto;border-left:1px solid rgba(20,17,13,.12);
+  position:relative;display:flex;flex-direction:column;}
+.commentary::before{content:"";position:absolute;top:14px;right:14px;width:38px;height:38px;
+  border-radius:6px;background:var(--vermilion);opacity:.92;transform:rotate(4deg);
+  box-shadow:0 1px 4px rgba(142,42,32,.4);}
+.commentary-head{border-bottom:1px solid rgba(20,17,13,.2);padding-bottom:10px;margin-bottom:12px;}
+.c-jp{writing-mode:vertical-rl;font-size:18px;letter-spacing:.25em;color:var(--ink-deep);
+  font-weight:bold;position:absolute;top:14px;left:18px;max-height:120px;z-index:2;}
+.c-title{font-size:19px;color:var(--ink-deep);font-weight:bold;letter-spacing:.08em;margin-left:46px;
+  transition:opacity .5s ease;}
+.c-date{font-size:12px;color:var(--text-mute);letter-spacing:.18em;margin:6px 0 0 46px;}
+.c-body{font-size:14px;line-height:1.95;color:var(--text);margin-top:14px;
+  transition:opacity .6s ease;text-indent:2em;}
+.c-body .src{color:var(--vermilion-dark);font-size:12.5px;}
+.commentary.fading .c-title,.commentary.fading .c-body,.commentary.fading .c-date{opacity:0;}
+
+/* ============ 时间轴 z30 ============ */
+nav.timeline{grid-area:timeline;z-index:30;background:linear-gradient(180deg,transparent,rgba(217,204,176,.6));
+  padding:12px 26px 10px;border-top:1px solid rgba(20,17,13,.18);}
+.tl-top{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+.tl-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink-mid);background:var(--paper);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-deep);
+  font-size:15px;transition:all .2s;}
+.tl-btn:hover{background:var(--vermilion);color:#f4ecd8;border-color:var(--vermilion-dark);}
+.tl-now{font-size:13px;color:var(--ink-deep);letter-spacing:.1em;min-width:200px;}
+.tl-now b{color:var(--vermilion-dark);}
+.tl-track{position:relative;height:42px;cursor:pointer;}
+.tl-rail{position:absolute;top:20px;left:0;right:0;height:2px;background:var(--ink-mist);}
+.tl-fill{position:absolute;top:20px;left:0;height:2px;background:var(--ink-deep);width:0;}
+.tl-nodes{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;}
+.tl-node{position:relative;width:24px;height:24px;border-radius:50%;background:var(--paper);
+  border:2px solid var(--ink-mid);cursor:pointer;transition:all .3s;z-index:2;
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-mid);}
+.tl-node:hover{transform:scale(1.2);}
+.tl-node.cur{background:var(--vermilion);border-color:var(--vermilion-dark);transform:scale(1.3);
+  box-shadow:0 0 0 4px rgba(192,57,43,.18);}
+.tl-node.cur .tl-kamon{opacity:1;color:#f4ecd8;}
+.tl-kamon{opacity:0;transition:opacity .3s;font-size:11px;line-height:1;}
+.tl-label{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:9.5px;
+  white-space:nowrap;color:var(--text-mute);opacity:.7;}
+
+/* ============ 图例 z30 ============ */
+footer.legend{grid-area:legend;z-index:30;display:flex;align-items:center;justify-content:space-around;
+  gap:16px;padding:7px 26px;border-top:1px solid rgba(20,17,13,.12);
+  background:rgba(217,204,176,.5);font-size:11px;color:var(--text-mute);flex-wrap:wrap;}
+.lg-group{display:flex;align-items:center;gap:6px;}
+.lg-sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(20,17,13,.3);}
+.lg-kamon{font-size:14px;}
+.lg-stars{color:var(--vermilion-dark);letter-spacing:1px;}
+
+/* ============ 兵种集群 ============ */
+.unit{transition:opacity .8s ease,transform 1s ease,filter .8s ease;}
+.unit.casualty{opacity:.22;filter:grayscale(.9) brightness(.7);}
+
+/* ============ 节点状态驱动（节选关键） ============ */
+/* 箭头随节点显示 */
+.arrow{opacity:0;transition:opacity 1s ease;}
+body[data-node="0"] .arrow.n0, body[data-node="1"] .arrow.n1,
+body[data-node="2"] .arrow.n2, body[data-node="3"] .arrow.n3,
+body[data-node="4"] .arrow.n4, body[data-node="5"] .arrow.n5,
+body[data-node="6"] .arrow.n6, body[data-node="7"] .arrow.n7,
+body[data-node="8"] .arrow.n8, body[data-node="9"] .arrow.n9,
+body[data-node="10"] .arrow.n10, body[data-node="11"] .arrow.n11{opacity:1;}
+
+/* 包围圈 节点1-2显示 */
+body:not([data-node="0"]):not([data-node="11"]) .siege-ring{opacity:.7;}
+.siege-ring{opacity:0;transition:opacity 1s ease;}
+body[data-node="0"] .siege-ring,body[data-node="3"] .siege-ring,
+body[data-node="4"] .siege-ring,body[data-node="5"] .siege-ring,
+body[data-node="6"] .siege-ring,body[data-node="7"] .siege-ring,
+body[data-node="8"] .siege-ring,body[data-node="9"] .siege-ring,
+body[data-node="10"] .siege-ring{opacity:0;}
+
+/* 鸢巢山砦 遭袭标记 节点5+ */
+.fort-x{opacity:0;transition:opacity 1s ease;}
+body[data-node="5"] .fort-x,body[data-node="6"] .fort-x,
+body[data-node="7"] .fort-x,body[data-node="8"] .fort-x,
+body[data-node="9"] .fort-x,body[data-node="10"] .fort-x,
+body[data-node="11"] .fort-x{opacity:1;}
+
+/* 防马栅 节点4+显示 */
+.palisade{opacity:0;transition:opacity 1.2s ease;}
+body[data-node="4"] .palisade,body[data-node="5"] .palisade,
+body[data-node="6"] .palisade,body[data-node="7"] .palisade,
+body[data-node="8"] .palisade,body[data-node="9"] .palisade,
+body[data-node="10"] .palisade{opacity:1;}
+
+/* 特写激活 */
+svg.closeup .scene{opacity:0;transition:opacity 1s ease;}
+body[data-node="2"] svg.closeup[data-scene="t2"] .scene.s2,
+body[data-node="4"] svg.closeup[data-scene="t4"] .scene.s4,
+body[data-node="5"] svg.closeup[data-scene="t5"] .scene.s5,
+body[data-node="7"] svg.closeup[data-scene="t7"] .scene.s7,
+body[data-node="9"] svg.closeup[data-scene="t9"] .scene.s9,
+body[data-node="10"] svg.closeup[data-scene="t10"] .scene.s10{opacity:1;}
+body[data-node="2"] svg.closeup,body[data-node="4"] svg.closeup,
+body[data-node="5"] svg.closeup,body[data-node="7"] svg.closeup,
+body[data-node="9"] svg.closeup,body[data-node="10"] svg.closeup{opacity:1;}
+
+/* 兵种集群伤亡 节点9+ */
+body[data-node="9"] .unit.takeda-front,body[data-node="10"] .unit.takeda-front,
+body[data-node="11"] .unit.takeda-front{opacity:.3;filter:grayscale(.85) brightness(.65);}
+body[data-node="10"] .unit.takeda-mid,body[data-node="11"] .unit.takeda-mid{opacity:.4;filter:grayscale(.8) brightness(.7);}
+
+/* 远山墨韵 */
+.mountain{transition:opacity 1s ease;}
+
+/* ============ 响应式 ============ */
+@media (max-width:900px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto auto;
+    grid-template-areas:"header" "stage" "commentary" "timeline" "legend";}
+  aside.commentary{max-height:180px;border-left:none;border-top:1px solid rgba(20,17,13,.12);}
+  main.stage{border-right:none;}
+  .title-jp{font-size:20px;}
+  .title-main h1{font-size:20px;}
+  .c-jp{font-size:15px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important;}
+}
+</style>
+</head>
+<body data-node="0">
+
+<div class="bg-paper"></div>
+
+<!-- ============ 标题 ============ -->
+<header class="title">
+  <div class="title-jp">長篠の戦い</div>
+  <div class="title-main">
+    <h1>长 篠 之 战</h1>
+    <div class="sub">天正三年五月二十一日 · 1575.6.28 · 設楽原</div>
+  </div>
+  <div class="title-seal">長篠</div>
+</header>
+
+<!-- ============ 主舞台 ============ -->
+<main class="stage">
+  <!-- 战场地图 -->
+  <svg class="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <!-- 水墨晕染滤镜 -->
+      <filter id="inkBleed" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="3" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="18"/>
+      </filter>
+      <filter id="inkBleedSoft" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="9"/>
+      </filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="smoke" x="-50%" y="-50%" width="200%" height="200%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="11" result="t">
+          <animate attributeName="seed" from="11" to="14" dur="8s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="30"/>
+        <feGaussianBlur stdDeviation="2"/>
+      </filter>
+      <filter id="fireGlow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="paperGrain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5"/>
+        <feColorMatrix values="0 0 0 0 0.79 0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 0.12 0"/>
+      </filter>
+      <filter id="sealRough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2"/>
+        <feDisplacementMap in="SourceGraphic" scale="4"/>
+      </filter>
+
+      <!-- 渐变 -->
+      <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5d6b7a" stop-opacity=".5"/>
+        <stop offset=".5" stop-color="#7d8a99" stop-opacity=".7"/>
+        <stop offset="1" stop-color="#5d6b7a" stop-opacity=".5"/>
+      </linearGradient>
+      <radialGradient id="fireRad" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#e85a3c"/>
+        <stop offset=".4" stop-color="#c0392b"/>
+        <stop offset="1" stop-color="#8e2a20" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="duskRad" cx=".5" cy=".3" r=".8">
+        <stop offset="0" stop-color="#e8a070"/>
+        <stop offset=".5" stop-color="#c0684a"/>
+        <stop offset="1" stop-color="#3d2820"/>
+      </radialGradient>
+      <radialGradient id="nightRad" cx=".5" cy=".2" r=".9">
+        <stop offset="0" stop-color="#1a1820"/>
+        <stop offset="1" stop-color="#060608"/>
+      </radialGradient>
+
+      <!-- 家纹 symbols -->
+      <symbol id="k-oda" viewBox="0 0 20 24">
+        <path d="M10 2 L4 8 Q4 14 10 18 Q16 14 16 8 Z M10 6 L7 9 Q7 13 10 15 Q13 13 13 9 Z M10 10 L8.5 12 Q8.5 14 10 15 Q11.5 14 11.5 12 Z"
+          fill="none" stroke="currentColor" stroke-width="1.4"/>
+      </symbol>
+      <symbol id="k-tokugawa" viewBox="0 0 20 24">
+        <path d="M10 5 Q5 5 4 10 Q3 6 6 4 M10 5 Q15 5 16 10 Q17 6 14 4 M10 9 Q4 9 3 14 Q2 10 5 8 M10 9 Q16 9 17 14 Q18 10 15 8 M10 13 Q6 13 5 17 M10 13 Q14 13 15 17 M10 17 L8 21 M10 17 L12 21"
+          fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="k-takeda" viewBox="0 0 20 24">
+        <path d="M10 4 L16 12 L10 20 L4 12 Z M10 8 L13 12 L10 16 L7 12 Z"
+          fill="none" stroke="currentColor" stroke-width="1.4"/>
+      </symbol>
+
+      <!-- ===== 6 兵种模型 symbol（侧身剪影 viewBox 0 0 60 80） ===== -->
+      <!-- 鉄砲足軽 -->
+      <symbol id="u-teppo" viewBox="0 0 60 80">
+        <!-- 阵笠 -->
+        <path d="M22 16 Q30 12 38 16 L40 20 L20 20 Z" fill="var(--ink-deep)" stroke="var(--ink-deep)" stroke-width="1"/>
+        <!-- 面颊 -->
+        <circle cx="30" cy="24" r="4" fill="none" stroke="var(--ink-mid)" stroke-width="1"/>
+        <circle cx="31" cy="24" r="0.8" fill="var(--ink-deep)"/>
+        <!-- 具足胴 -->
+        <path d="M24 28 L36 28 L37 50 L23 50 Z" fill="currentColor" fill-opacity=".5" stroke="var(--ink-mid)" stroke-width="1.2"/>
+        <line x1="24" y1="36" x2="36" y2="36" stroke="var(--ink-mid)" stroke-width="0.7"/>
+        <line x1="24" y1="42" x2="36" y2="42" stroke="var(--ink-mid)" stroke-width="0.7"/>
+        <!-- 腿 -->
+        <line x1="28" y1="50" x2="27" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="33" y1="50" x2="34" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 火绳铳（斜持前指） -->
+        <line x1="30" y1="34" x2="56" y2="22" stroke="var(--ink-deep)" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="54" y1="23" x2="58" y2="20" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M26 32 Q24 28 28 26" fill="none" stroke="var(--ink-mid)" stroke-width="0.8"/>
+      </symbol>
+
+      <!-- 槍足軽 -->
+      <symbol id="u-yari" viewBox="0 0 60 80">
+        <path d="M22 16 Q30 12 38 16 L40 20 L20 20 Z" fill="var(--ink-deep)" stroke="var(--ink-deep)" stroke-width="1"/>
+        <circle cx="30" cy="24" r="4" fill="none" stroke="var(--ink-mid)" stroke-width="1"/>
+        <circle cx="31" cy="24" r="0.8" fill="var(--ink-deep)"/>
+        <path d="M24 28 L36 28 L37 50 L23 50 Z" fill="currentColor" fill-opacity=".5" stroke="var(--ink-mid)" stroke-width="1.2"/>
+        <line x1="24" y1="36" x2="36" y2="36" stroke="var(--ink-mid)" stroke-width="0.7"/>
+        <line x1="28" y1="50" x2="27" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="33" y1="50" x2="34" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 十文字枪（前倾） -->
+        <line x1="30" y1="60" x2="14" y2="14" stroke="var(--ink-deep)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 16 L12 12 M14 14 L18 18" stroke="var(--ink-deep)" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- 弓足軽 -->
+      <symbol id="u-yumi" viewBox="0 0 60 80">
+        <path d="M22 16 Q30 12 38 16 L40 20 L20 20 Z" fill="var(--ink-deep)" stroke="var(--ink-deep)" stroke-width="1"/>
+        <circle cx="30" cy="24" r="4" fill="none" stroke="var(--ink-mid)" stroke-width="1"/>
+        <circle cx="31" cy="24" r="0.8" fill="var(--ink-deep)"/>
+        <!-- 背矢筒 -->
+        <line x1="40" y1="20" x2="42" y2="52" stroke="var(--ink-mid)" stroke-width="2"/>
+        <line x1="41" y1="22" x2="41" y2="50" stroke="var(--ink-light)" stroke-width="0.5"/>
+        <line x1="42.5" y1="22" x2="42.5" y2="50" stroke="var(--ink-light)" stroke-width="0.5"/>
+        <path d="M24 28 L36 28 L37 50 L23 50 Z" fill="currentColor" fill-opacity=".5" stroke="var(--ink-mid)" stroke-width="1.2"/>
+        <line x1="28" y1="50" x2="27" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="33" y1="50" x2="34" y2="68" stroke="var(--ink-mid)" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 和弓 -->
+        <path d="M18 30 Q8 45 18 60" fill="none" stroke="var(--ink-deep)" stroke-width="2"/>
+        <line x1="18" y1="30" x2="18" y2="60" stroke="var(--ink-mid)" stroke-width="0.7"/>
+        <line x1="18" y1="45" x2="34" y2="45" stroke="var(--ink-mid)" stroke-width="0.7"/>
+      </symbol>
+
+      <!-- 騎馬武者 -->
+      <symbol id="u-kiba" viewBox="0 0 60 80">
+        <!-- 马 -->
+        <path d="M10 56 Q8 50 14 48 L20 48 Q22 44 28 44 L40 44 Q46 44 48 50 L52 52 Q56 54 54 58 L50 58 Q48 62 44 60 L42 60 Q40 64 36 62 L24 62 Q20 64 18 60 L14 60 Q10 60 10 56 Z"
+          fill="var(--ink-mid)" stroke="var(--ink-deep)" stroke-width="1"/>
+        <!-- 马腿 -->
+        <line x1="16" y1="60" x2="14" y2="72" stroke="var(--ink-deep)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="24" y1="62" x2="23" y2="74" stroke="var(--ink-deep)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="38" y1="62" x2="39" y2="74" stroke="var(--ink-deep)" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="46" y1="60" x2="48" y2="72" stroke="var(--ink-deep)" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 马鬃尾 -->
+        <path d="M50 50 Q54 48 56 52" fill="none" stroke="var(--ink-deep)" stroke-width="1.4"/>
+        <!-- 马上武者兜 -->
+        <path d="M26 22 Q32 18 38 22 L40 26 L24 26 Z" fill="var(--ink-deep)"/>
+        <path d="M30 18 L30 14 M32 18 L34 12" stroke="var(--ink-deep)" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="32" cy="30" r="3.5" fill="none" stroke="var(--ink-mid)" stroke-width="1"/>
+        <!-- 武者具足 -->
+        <path d="M26 34 L38 34 L39 48 L25 48 Z" fill="currentColor" fill-opacity=".55" stroke="var(--ink-deep)" stroke-width="1.2"/>
+        <!-- 旗指物 -->
+        <line x1="40" y1="48" x2="48" y2="20" stroke="var(--ink-deep)" stroke-width="1.4"/>
+        <path d="M48 20 L58 24 L56 34 L47 30 Z" fill="currentColor" fill-opacity=".6" stroke="var(--ink-deep)" stroke-width="0.8"/>
+      </symbol>
+
+      <!-- 旗本・侍大将 -->
+      <symbol id="u-hatamoto" viewBox="0 0 60 80">
+        <!-- 华丽兜 + 鹿角前立 -->
+        <path d="M22 16 Q30 10 38 16 L40 22 L20 22 Z" fill="var(--ink-deep)"/>
+        <path d="M30 12 L26 4 M30 12 L30 2 M30 12 L34 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="30" cy="26" r="4" fill="none" stroke="var(--ink-mid)" stroke-width="1"/>
+        <circle cx="31" cy="26" r="0.9" fill="var(--ink-deep)"/>
+        <!-- 精良具足 -->
+        <path d="M23 30 L37 30 L38 52 L22 52 Z" fill="currentColor" fill-opacity=".55" stroke="var(--ink-deep)" stroke-width="1.4"/>
+        <line x1="23" y1="38" x2="37" y2="38" stroke="var(--gold)" stroke-width="0.8"/>
+        <line x1="23" y1="44" x2="37" y2="44" stroke="var(--gold)" stroke-width="0.8"/>
+        <line x1="27" y1="52" x2="26" y2="70" stroke="var(--ink-mid)" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="33" y1="52" x2="34" y2="70" stroke="var(--ink-mid)" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- 指物大旗 -->
+        <line x1="38" y1="50" x2="50" y2="16" stroke="var(--ink-deep)" stroke-width="1.6"/>
+        <path d="M50 16 L60 20 L58 34 L48 30 Z" fill="currentColor" fill-opacity=".65" stroke="var(--ink-deep)" stroke-width="0.9"/>
+        <!-- 马印金球 -->
+        <circle cx="52" cy="12" r="3.5" fill="var(--gold)" stroke="var(--ink-deep)" stroke-width="0.8" filter="url(#glow)"/>
+      </symbol>
+
+      <!-- 敗走兵（破损） -->
+      <symbol id="u-defeat" viewBox="0 0 60 80">
+        <path d="M22 16 Q30 12 38 16 L40 20 L20 20 Z" fill="var(--ink-mid)" opacity=".7"/>
+        <circle cx="30" cy="24" r="4" fill="none" stroke="var(--ink-mid)" stroke-width="1" opacity=".7"/>
+        <path d="M24 28 L34 30 L33 48 L25 50 Z" fill="currentColor" fill-opacity=".35" stroke="var(--ink-mid)" stroke-width="1" opacity=".7"/>
+        <line x1="28" y1="50" x2="30" y2="66" stroke="var(--ink-mid)" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <line x1="33" y1="50" x2="31" y2="64" stroke="var(--ink-mid)" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        <!-- 倒旗 -->
+        <line x1="36" y1="40" x2="52" y2="46" stroke="var(--ink-mid)" stroke-width="1.2" opacity=".5"/>
+        <path d="M52 46 L58 42 L56 50 L50 50 Z" fill="currentColor" fill-opacity=".3" opacity=".5" transform="rotate(20 52 46)"/>
+      </symbol>
+
+      <!-- 城廓 -->
+      <symbol id="castle" viewBox="0 0 80 80">
+        <path d="M10 70 L10 40 L20 40 L20 30 L30 30 L30 20 L50 20 L50 30 L60 30 L60 40 L70 40 L70 70 Z"
+          fill="none" stroke="var(--ink-deep)" stroke-width="2" filter="url(#inkBleedSoft)"/>
+        <path d="M30 20 L30 14 L34 14 L34 20 M40 20 L40 12 L44 12 L44 20 M46 20 L46 14 L50 14 L50 20"
+          fill="none" stroke="var(--ink-deep)" stroke-width="1.6"/>
+        <rect x="34" y="44" width="12" height="26" fill="none" stroke="var(--ink-mid)" stroke-width="1.4"/>
+      </symbol>
+
+      <!-- 砦 -->
+      <symbol id="fort" viewBox="0 0 50 50">
+        <path d="M8 44 L8 24 L14 24 L14 16 L36 16 L36 24 L42 24 L42 44 Z"
+          fill="none" stroke="var(--ink-deep)" stroke-width="1.8" filter="url(#inkBleedSoft)"/>
+        <line x1="14" y1="16" x2="14" y2="10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+        <line x1="36" y1="16" x2="36" y2="10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+        <path d="M14 10 L36 10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+      </symbol>
+
+      <!-- 旗指物（武将旗） -->
+      <symbol id="flag" viewBox="0 0 20 60">
+        <line x1="3" y1="58" x2="3" y2="2" stroke="var(--ink-deep)" stroke-width="1.4"/>
+        <path d="M3 6 L18 8 L17 28 L3 26 Z" fill="currentColor" fill-opacity=".55" stroke="var(--ink-deep)" stroke-width="0.8" filter="url(#inkBleedSoft)"/>
+      </symbol>
+    </defs>
+
+    <!-- 远山墨韵（墨分五色空气透视） -->
+    <g class="terrain" filter="url(#inkBleedSoft)">
+      <path class="mountain" d="M0 120 Q200 80 400 110 Q600 70 820 100 Q1000 75 1200 105 Q1400 80 1600 115 L1600 0 L0 0 Z" fill="var(--ink-mist)" opacity=".4"/>
+      <path class="mountain" d="M0 160 Q250 120 500 150 Q750 110 1000 145 Q1250 115 1600 155 L1600 120 L0 120 Z" fill="var(--ink-light)" opacity=".5"/>
+      <path class="mountain" d="M0 880 Q300 920 600 890 Q900 930 1200 895 Q1400 910 1600 885 L1600 1000 L0 1000 Z" fill="var(--ink-mist)" opacity=".45"/>
+      <path class="mountain" d="M0 920 Q350 950 700 925 Q1050 955 1400 930 L1600 940 L1600 1000 L0 1000 Z" fill="var(--ink-light)" opacity=".4"/>
+    </g>
+
+    <!-- 连吾川 -->
+    <g class="terrain">
+      <path d="M820 0 Q810 250 800 500 Q790 750 780 1000" fill="none" stroke="url(#riverGrad)" stroke-width="14" filter="url(#inkBleed)" opacity=".7"/>
+      <path d="M820 0 Q810 250 800 500 Q790 750 780 1000" fill="none" stroke="var(--river)" stroke-width="3" opacity=".5"/>
+      <text x="835" y="180" font-size="13" fill="var(--ink-mid)" font-family="var(--serif)" letter-spacing="2">連吾川</text>
+    </g>
+
+    <!-- 三重防马栅 -->
+    <g class="palisade">
+      <g filter="url(#inkBleedSoft)">
+        <g stroke="var(--ink-deep)" stroke-width="2.5">
+          <line x1="740" y1="60" x2="740" y2="940"/>
+          <line x1="760" y1="60" x2="760" y2="940"/>
+          <line x1="780" y1="60" x2="780" y2="940"/>
+        </g>
+        <g stroke="var(--ink-mid)" stroke-width="1.8">
+          <line x1="735" y1="120" x2="745" y2="120"/><line x1="735" y1="200" x2="745" y2="200"/>
+          <line x1="735" y1="280" x2="745" y2="280"/><line x1="735" y1="360" x2="745" y2="360"/>
+          <line x1="735" y1="440" x2="745" y2="440"/><line x1="735" y1="520" x2="745" y2="520"/>
+          <line x1="735" y1="600" x2="745" y2="600"/><line x1="735" y1="680" x2="745" y2="680"/>
+          <line x1="735" y1="760" x2="745" y2="760"/><line x1="735" y1="840" x2="745" y2="840"/>
+        </g>
+      </g>
+      <text x="700" y="50" font-size="12" fill="var(--ink-mid)" font-family="var(--serif)" letter-spacing="1">防馬柵（三重）</text>
+    </g>
+
+    <!-- 长篠城（北）+ 包围圈 -->
+    <g class="terrain">
+      <use href="#castle" x="910" y="50" width="80" height="80"/>
+      <text x="900" y="145" font-size="13" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold" letter-spacing="2">長篠城</text>
+      <g class="siege-ring" filter="url(#inkBleedSoft)">
+        <ellipse cx="950" cy="90" rx="120" ry="70" fill="none" stroke="var(--takeda)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>
+      </g>
+    </g>
+
+    <!-- 鸢巢山砦 -->
+    <g class="terrain">
+      <use href="#fort" x="1420" y="150" width="50" height="50"/>
+      <text x="1408" y="215" font-size="12" fill="var(--ink-deep)" font-family="var(--serif)" letter-spacing="1">鳶ヶ巣山砦</text>
+      <g class="fort-x" stroke="var(--vermilion)" stroke-width="4" stroke-linecap="round" filter="url(#glow)">
+        <line x1="1420" y1="150" x2="1470" y2="200"/>
+        <line x1="1470" y1="150" x2="1420" y2="200"/>
+      </g>
+    </g>
+
+    <!-- 医王寺山/才神丘陵（武田本阵标识） -->
+    <g class="terrain" filter="url(#inkBleedSoft)">
+      <path d="M1180 420 Q1250 380 1320 420 L1300 480 L1200 480 Z" fill="var(--ink-light)" opacity=".4"/>
+      <text x="1200" y="510" font-size="12" fill="var(--ink-mid)" font-family="var(--serif)" letter-spacing="1">医王寺山</text>
+    </g>
+    <!-- 弹正山（信长本阵标识） -->
+    <g class="terrain" filter="url(#inkBleedSoft)">
+      <path d="M320 420 Q380 380 440 420 L420 480 L340 480 Z" fill="var(--ink-light)" opacity=".4"/>
+      <text x="330" y="510" font-size="12" fill="var(--ink-mid)" font-family="var(--serif)" letter-spacing="1">弾正山</text>
+    </g>
+
+    <!-- ============ 联军布阵（西岸） ============ -->
+    <g class="alliance">
+      <!-- 徳川家康 右翼 -->
+      <g style="color:var(--tokugawa)">
+        <ellipse cx="560" cy="280" rx="90" ry="50" fill="var(--tokugawa)" opacity=".16"/>
+        <circle cx="560" cy="280" r="20" fill="var(--paper-dark)" stroke="var(--tokugawa)" stroke-width="2"/>
+        <use href="#k-tokugawa" x="552" y="270" width="16" height="20"/>
+        <use href="#flag" x="540" y="240" width="14" height="50"/>
+        <text x="545" y="320" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">徳川 8千</text>
+        <!-- 兵种集群：槍足軽 -->
+        <g class="unit">
+          <use href="#u-yari" x="500" y="255" width="22" height="30"/>
+          <use href="#u-yari" x="520" y="260" width="22" height="30"/>
+          <use href="#u-yari" x="600" y="255" width="22" height="30"/>
+          <use href="#u-yari" x="620" y="260" width="22" height="30"/>
+          <use href="#u-teppo" x="510" y="295" width="22" height="30"/>
+          <use href="#u-teppo" x="610" y="295" width="22" height="30"/>
+        </g>
+      </g>
+      <!-- 中央 泷川/羽柴/丹羽 -->
+      <g style="color:var(--oda)">
+        <ellipse cx="560" cy="500" rx="110" ry="55" fill="var(--oda)" opacity=".16"/>
+        <circle cx="560" cy="500" r="20" fill="var(--paper-dark)" stroke="var(--oda)" stroke-width="2"/>
+        <use href="#k-oda" x="552" y="490" width="16" height="20"/>
+        <use href="#flag" x="540" y="460" width="14" height="50"/>
+        <text x="540" y="545" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">織田中央</text>
+        <!-- 兵种集群：鉄砲足軽密集（栅后主力） -->
+        <g class="unit">
+          <use href="#u-teppo" x="470" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="490" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="510" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="530" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="610" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="630" y="475" width="22" height="30"/>
+          <use href="#u-teppo" x="650" y="475" width="22" height="30"/>
+          <use href="#u-yari" x="500" y="515" width="22" height="30"/>
+          <use href="#u-yari" x="520" y="515" width="22" height="30"/>
+          <use href="#u-yari" x="600" y="515" width="22" height="30"/>
+          <use href="#u-yari" x="620" y="515" width="22" height="30"/>
+          <use href="#u-yumi" x="560" y="515" width="22" height="30"/>
+        </g>
+      </g>
+      <!-- 左翼 佐久间/水野 -->
+      <g style="color:var(--oda)">
+        <ellipse cx="560" cy="720" rx="90" ry="50" fill="var(--oda)" opacity=".16"/>
+        <circle cx="560" cy="720" r="18" fill="var(--paper-dark)" stroke="var(--oda)" stroke-width="2"/>
+        <use href="#k-oda" x="553" y="711" width="14" height="18"/>
+        <use href="#flag" x="542" y="682" width="14" height="50"/>
+        <text x="545" y="760" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">左翼</text>
+        <g class="unit">
+          <use href="#u-yari" x="500" y="695" width="22" height="30"/>
+          <use href="#u-yari" x="520" y="700" width="22" height="30"/>
+          <use href="#u-yari" x="600" y="695" width="22" height="30"/>
+          <use href="#u-teppo" x="560" y="735" width="22" height="30"/>
+        </g>
+      </g>
+      <!-- 信长本阵（弹正山） -->
+      <g style="color:var(--oda)">
+        <ellipse cx="380" cy="470" rx="70" ry="45" fill="var(--oda)" opacity=".2"/>
+        <circle cx="380" cy="470" r="24" fill="var(--paper-dark)" stroke="var(--gold)" stroke-width="2.5"/>
+        <use href="#k-oda" x="370" y="458" width="20" height="24"/>
+        <use href="#u-hatamoto" x="358" y="438" width="44" height="58"/>
+        <text x="358" y="525" font-size="12" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold">信長本陣</text>
+        <!-- 马印金球 -->
+        <circle cx="412" cy="445" r="6" fill="var(--gold)" stroke="var(--ink-deep)" stroke-width="1" filter="url(#glow)"/>
+      </g>
+      <!-- 御堂山预备（信忠） -->
+      <g style="color:var(--oda)">
+        <ellipse cx="180" cy="470" rx="55" ry="40" fill="var(--oda)" opacity=".14"/>
+        <circle cx="180" cy="470" r="16" fill="var(--paper-dark)" stroke="var(--oda)" stroke-width="2"/>
+        <use href="#k-oda" x="173" y="462" width="14" height="18"/>
+        <text x="155" y="520" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">御堂山予備</text>
+        <g class="unit">
+          <use href="#u-yari" x="150" y="448" width="20" height="26"/>
+          <use href="#u-yari" x="190" y="448" width="20" height="26"/>
+        </g>
+      </g>
+      <!-- 栅后铁炮横列（强调） -->
+      <g class="unit" style="color:var(--oda)">
+        <use href="#u-teppo" x="685" y="270" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="350" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="430" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="510" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="590" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="670" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="750" width="24" height="32"/>
+        <use href="#u-teppo" x="685" y="830" width="24" height="32"/>
+      </g>
+    </g>
+
+    <!-- ============ 武田布阵（东岸） ============ -->
+    <g class="takeda">
+      <!-- 本阵（才神丘陵） -->
+      <g style="color:var(--takeda)">
+        <ellipse cx="1250" cy="470" rx="75" ry="48" fill="var(--takeda)" opacity=".2"/>
+        <circle cx="1250" cy="470" r="24" fill="var(--paper-dark)" stroke="var(--takeda)" stroke-width="2.5"/>
+        <use href="#k-takeda" x="1240" y="458" width="20" height="24"/>
+        <use href="#u-hatamoto" x="1228" y="438" width="44" height="58"/>
+        <text x="1228" y="525" font-size="12" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold">勝頼本陣</text>
+      </g>
+      <!-- 山县赤备（前锋北） -->
+      <g class="takeda-front" style="color:var(--takeda)">
+        <ellipse cx="1080" cy="280" rx="80" ry="48" fill="var(--takeda)" opacity=".2"/>
+        <circle cx="1080" cy="280" r="18" fill="var(--paper-dark)" stroke="var(--takeda)" stroke-width="2"/>
+        <use href="#k-takeda" x="1073" y="271" width="14" height="18"/>
+        <text x="1050" y="320" font-size="11" fill="var(--vermilion-dark)" font-family="var(--serif)" font-weight="bold">山県赤備</text>
+        <g class="unit takeda-front">
+          <use href="#u-kiba" x="1010" y="245" width="30" height="40"/>
+          <use href="#u-kiba" x="1050" y="250" width="30" height="40"/>
+          <use href="#u-kiba" x="1090" y="245" width="30" height="40"/>
+          <use href="#u-kiba" x="1130" y="250" width="30" height="40"/>
+          <use href="#u-yari" x="1030" y="300" width="22" height="30"/>
+          <use href="#u-yari" x="1110" y="300" width="22" height="30"/>
+        </g>
+      </g>
+      <!-- 内藤/马场（中央） -->
+      <g class="takeda-mid" style="color:var(--takeda)">
+        <ellipse cx="1080" cy="500" rx="80" ry="48" fill="var(--takeda)" opacity=".18"/>
+        <circle cx="1080" cy="500" r="16" fill="var(--paper-dark)" stroke="var(--takeda)" stroke-width="2"/>
+        <use href="#k-takeda" x="1073" y="492" width="14" height="18"/>
+        <text x="1040" y="540" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">内藤・馬場</text>
+        <g class="unit takeda-mid">
+          <use href="#u-kiba" x="1010" y="470" width="30" height="40"/>
+          <use href="#u-kiba" x="1090" y="470" width="30" height="40"/>
+          <use href="#u-yari" x="1040" y="520" width="22" height="30"/>
+          <use href="#u-yari" x="1100" y="520" width="22" height="30"/>
+          <use href="#u-yumi" x="1070" y="520" width="22" height="30"/>
+        </g>
+      </g>
+      <!-- 小幡/信丰（南） -->
+      <g style="color:var(--takeda)">
+        <ellipse cx="1080" cy="720" rx="80" ry="48" fill="var(--takeda)" opacity=".16"/>
+        <circle cx="1080" cy="720" r="16" fill="var(--paper-dark)" stroke="var(--takeda)" stroke-width="2"/>
+        <use href="#k-takeda" x="1073" y="712" width="14" height="18"/>
+        <text x="1050" y="760" font-size="11" fill="var(--ink-deep)" font-family="var(--serif)">小幡・信豊</text>
+        <g class="unit">
+          <use href="#u-yari" x="1020" y="695" width="22" height="30"/>
+          <use href="#u-yari" x="1060" y="700" width="22" height="30"/>
+          <use href="#u-yari" x="1100" y="695" width="22" height="30"/>
+          <use href="#u-kiba" x="1140" y="695" width="28" height="38"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- ============ 攻势箭头（随节点） ============ -->
+    <g class="arrows" stroke-linecap="round" stroke-linejoin="round">
+      <!-- n0 序章：武田领扩张 -->
+      <g class="arrow n0" stroke="var(--takeda)" stroke-width="3" fill="none" opacity=".7">
+        <path d="M1250 470 Q900 470 600 470" stroke-dasharray="8 6"/>
+        <path d="M600 470 L620 462 M600 470 L620 478"/>
+      </g>
+      <!-- n1 围城 -->
+      <g class="arrow n1" stroke="var(--takeda)" stroke-width="3" fill="none" opacity=".7">
+        <path d="M1100 280 Q1020 180 970 120" stroke-dasharray="7 5"/>
+        <path d="M970 120 L985 128 M970 120 L980 108"/>
+      </g>
+      <!-- n2 求援突围 -->
+      <g class="arrow n2" stroke="var(--vermilion)" stroke-width="2.5" fill="none" opacity=".75">
+        <path d="M950 90 Q600 60 300 80" stroke-dasharray="5 5"/>
+        <path d="M300 80 L320 72 M300 80 L320 88"/>
+      </g>
+      <!-- n3 出阵 -->
+      <g class="arrow n3" stroke="var(--oda)" stroke-width="3" fill="none" opacity=".75">
+        <path d="M120 80 Q300 300 380 470" stroke-dasharray="8 6"/>
+        <path d="M380 470 L368 452 M380 470 L362 468"/>
+      </g>
+      <!-- n6 开战 西进 -->
+      <g class="arrow n6" stroke="var(--takeda)" stroke-width="3.5" fill="none" opacity=".8">
+        <path d="M1180 470 L820 470" stroke-dasharray="9 6"/>
+        <path d="M820 470 L845 462 M820 470 L845 478"/>
+      </g>
+      <!-- n7 山县赤备突击德川 -->
+      <g class="arrow n7" stroke="var(--vermilion)" stroke-width="4" fill="none" opacity=".85" filter="url(#glow)">
+        <path d="M1050 280 Q900 280 760 290"/>
+        <path d="M760 290 L790 280 M760 290 L790 300"/>
+      </g>
+      <!-- n8 连波攻势 -->
+      <g class="arrow n8" stroke="var(--takeda)" stroke-width="3" fill="none" opacity=".7">
+        <path d="M1080 500 Q920 500 770 510" stroke-dasharray="7 5"/>
+        <path d="M1080 720 Q920 720 770 730" stroke-dasharray="7 5"/>
+        <path d="M770 510 L795 502 M770 510 L795 518"/>
+        <path d="M770 730 L795 722 M770 730 L795 738"/>
+      </g>
+      <!-- n10 溃退东逃 -->
+      <g class="arrow n10" stroke="var(--ink-mid)" stroke-width="2.5" fill="none" opacity=".6">
+        <path d="M900 470 Q1100 470 1280 470" stroke-dasharray="4 6"/>
+        <path d="M1280 470 L1258 462 M1280 470 L1258 478"/>
+        <path d="M900 280 Q1050 200 1200 180" stroke-dasharray="4 6"/>
+        <path d="M900 720 Q1050 800 1200 820" stroke-dasharray="4 6"/>
+      </g>
+      <!-- n11 尾声 1582天目山 -->
+      <g class="arrow n11" stroke="var(--ink-deep)" stroke-width="2" fill="none" opacity=".5">
+        <path d="M1250 470 Q1450 300 1580 120" stroke-dasharray="3 7"/>
+        <text x="1430" y="180" font-size="11" fill="var(--ink-mid)" font-family="var(--serif)">→ 天目山 1582</text>
+      </g>
+    </g>
+  </svg>
+
+  <!-- ============ 特写场景层 ============ -->
+  <svg class="closeup" data-scene="t0" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <!-- 特写2：鸟居磔刑 -->
+    <g class="scene s2">
+      <rect width="1600" height="1000" fill="url(#duskRad)" opacity=".92"/>
+      <g filter="url(#inkBleed)">
+        <rect x="700" y="250" width="200" height="500" fill="none" stroke="var(--ink-deep)" stroke-width="6" opacity=".6"/>
+        <line x1="800" y1="250" x2="800" y2="750" stroke="var(--ink-deep)" stroke-width="6"/>
+        <line x1="700" y1="400" x2="900" y2="400" stroke="var(--ink-deep)" stroke-width="5"/>
+        <ellipse cx="800" cy="320" rx="22" ry="26" fill="var(--ink-deep)" opacity=".85"/>
+        <path d="M780 360 L820 360 L825 470 L775 470 Z" fill="var(--ink-deep)" opacity=".8"/>
+      </g>
+      <path d="M850 280 Q950 250 1050 200 Q1150 180 1250 160" fill="none" stroke="var(--ink-mid)" stroke-width="2" opacity=".5" filter="url(#inkBleedSoft)"/>
+      <text x="860" y="820" font-size="26" fill="#f4ecd8" font-family="var(--serif)" font-weight="bold" letter-spacing="6" filter="url(#glow)">援軍、間もなく到着す</text>
+      <text x="900" y="870" font-size="15" fill="#f4ecd8" font-family="var(--serif)" letter-spacing="3" opacity=".8">鳥居強右衛門 · 磔刑前高呼</text>
+    </g>
+
+    <!-- 特写4：栅前铁炮列阵 -->
+    <g class="scene s4">
+      <rect width="1600" height="1000" fill="var(--paper)" opacity=".88"/>
+      <g filter="url(#inkBleedSoft)">
+        <line x1="100" y1="700" x2="1500" y2="700" stroke="var(--ink-deep)" stroke-width="3"/>
+        <line x1="100" y1="720" x2="1500" y2="720" stroke="var(--ink-deep)" stroke-width="3"/>
+        <line x1="100" y1="740" x2="1500" y2="740" stroke="var(--ink-deep)" stroke-width="3"/>
+      </g>
+      <g style="color:var(--oda)">
+        <use href="#u-teppo" x="150" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="280" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="410" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="540" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="670" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="800" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="930" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="1060" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="1190" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="1320" y="560" width="60" height="80"/>
+        <use href="#u-teppo" x="1450" y="560" width="60" height="80"/>
+      </g>
+      <g style="color:var(--oda)" opacity=".85">
+        <use href="#u-yari" x="200" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="380" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="560" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="740" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="920" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="1100" y="760" width="50" height="68"/>
+        <use href="#u-yari" x="1280" y="760" width="50" height="68"/>
+      </g>
+      <text x="600" y="180" font-size="34" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold" letter-spacing="8">柵前 · 鉄砲三段</text>
+      <text x="600" y="230" font-size="17" fill="var(--vermilion-dark)" font-family="var(--serif)" letter-spacing="3">約三千挺 · 集中運用</text>
+      <text x="640" y="900" font-size="14" fill="var(--text-mute)" font-family="var(--serif)" letter-spacing="2">「三段撃ち」通説（甫庵信長記）vs 信長公記は組織運用のみ記す</text>
+    </g>
+
+    <!-- 特写5：鸢巢山夜袭 -->
+    <g class="scene s5">
+      <rect width="1600" height="1000" fill="url(#nightRad)"/>
+      <g opacity=".7" filter="url(#inkBleedSoft)">
+        <use href="#fort" x="640" y="300" width="120" height="120"/>
+      </g>
+      <g>
+        <circle cx="500" cy="350" r="80" fill="url(#fireRad)" filter="url(#fireGlow)"/>
+        <circle cx="900" cy="400" r="60" fill="url(#fireRad)" filter="url(#fireGlow)"/>
+        <circle cx="700" cy="500" r="100" fill="url(#fireRad)" filter="url(#fireGlow)" opacity=".8"/>
+      </g>
+      <g filter="url(#smoke)" opacity=".5">
+        <ellipse cx="700" cy="380" rx="300" ry="120" fill="var(--ink-mid)"/>
+      </g>
+      <g style="color:var(--tokugawa)" opacity=".85">
+        <use href="#u-kiba" x="350" y="600" width="50" height="68"/>
+        <use href="#u-kiba" x="420" y="610" width="50" height="68"/>
+        <use href="#u-yari" x="300" y="650" width="40" height="54"/>
+        <use href="#u-teppo" x="380" y="660" width="40" height="54"/>
+      </g>
+      <text x="560" y="180" font-size="32" fill="#e85a3c" font-family="var(--serif)" font-weight="bold" letter-spacing="8" filter="url(#glow)">鳶ヶ巣山夜襲</text>
+      <text x="580" y="225" font-size="16" fill="#f4ecd8" font-family="var(--serif)" letter-spacing="3" opacity=".85">酒井忠次別働隊 · 断武田退路</text>
+    </g>
+
+    <!-- 特写7：铁炮齐射 × 赤备冲锋（主镜头） -->
+    <g class="scene s7">
+      <rect width="1600" height="1000" fill="var(--paper)" opacity=".9"/>
+      <!-- 远景连吾川 -->
+      <path d="M0 200 Q400 180 800 200 Q1200 220 1600 200" fill="none" stroke="var(--river)" stroke-width="8" opacity=".4" filter="url(#inkBleed)"/>
+      <!-- 前景防马栅 -->
+      <g filter="url(#inkBleedSoft)">
+        <line x1="0" y1="780" x2="1600" y2="780" stroke="var(--ink-deep)" stroke-width="4"/>
+        <line x1="0" y1="800" x2="1600" y2="800" stroke="var(--ink-deep)" stroke-width="4"/>
+        <line x1="0" y1="820" x2="1600" y2="820" stroke="var(--ink-deep)" stroke-width="4"/>
+      </g>
+      <!-- 铁炮足轻齐射 -->
+      <g style="color:var(--oda)">
+        <use href="#u-teppo" x="100" y="640" width="70" height="94"/>
+        <use href="#u-teppo" x="230" y="640" width="70" height="94"/>
+        <use href="#u-teppo" x="360" y="640" width="70" height="94"/>
+        <use href="#u-teppo" x="490" y="640" width="70" height="94"/>
+      </g>
+      <!-- 火舌 + 硝烟 -->
+      <g filter="url(#fireGlow)">
+        <line x1="165" y1="680" x2="120" y2="600" stroke="var(--vermilion-bright)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="295" y1="680" x2="250" y2="600" stroke="var(--vermilion-bright)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="425" y1="680" x2="380" y2="600" stroke="var(--vermilion-bright)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="555" y1="680" x2="510" y2="600" stroke="var(--vermilion-bright)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="140" cy="620" r="30" fill="url(#fireRad)"/>
+        <circle cx="270" cy="620" r="30" fill="url(#fireRad)"/>
+        <circle cx="400" cy="620" r="30" fill="url(#fireRad)"/>
+        <circle cx="530" cy="620" r="30" fill="url(#fireRad)"/>
+      </g>
+      <g filter="url(#smoke)" opacity=".45">
+        <ellipse cx="330" cy="560" rx="280" ry="80" fill="var(--ink-mist)"/>
+      </g>
+      <!-- 赤备骑兵冲锋 -->
+      <g style="color:var(--takeda)" filter="url(#glow)">
+        <use href="#u-kiba" x="900" y="430" width="90" height="120"/>
+        <use href="#u-kiba" x="1020" y="450" width="90" height="120"/>
+        <use href="#u-kiba" x="1140" y="430" width="90" height="120"/>
+        <use href="#u-kiba" x="1260" y="460" width="90" height="120"/>
+        <use href="#u-kiba" x="1380" y="440" width="90" height="120"/>
+      </g>
+      <!-- 冲锋尘烟 -->
+      <g filter="url(#smoke)" opacity=".35">
+        <ellipse cx="1200" cy="620" rx="350" ry="60" fill="var(--ink-light)"/>
+      </g>
+      <text x="520" y="150" font-size="36" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold" letter-spacing="10" filter="url(#glow)">斉射 × 赤備突撃</text>
+      <text x="560" y="200" font-size="18" fill="var(--vermilion-dark)" font-family="var(--serif)" letter-spacing="4">山県昌景 · 朱具足戦死柵前</text>
+    </g>
+
+    <!-- 特写9：宿将凋零 -->
+    <g class="scene s9">
+      <rect width="1600" height="1000" fill="var(--paper)" opacity=".92"/>
+      <g style="color:var(--takeda)">
+        <use href="#u-hatamoto" x="150" y="350" width="80" height="106" transform="rotate(-12 190 403)" opacity=".25"/>
+        <use href="#u-hatamoto" x="350" y="380" width="80" height="106" transform="rotate(-25 390 433)" opacity=".22"/>
+        <use href="#u-hatamoto" x="550" y="360" width="80" height="106" transform="rotate(-8 590 413)" opacity=".2"/>
+        <use href="#u-hatamoto" x="780" y="370" width="80" height="106" transform="rotate(-30 820 423)" opacity=".18"/>
+        <use href="#u-hatamoto" x="1000" y="350" width="80" height="106" transform="rotate(-15 1040 403)" opacity=".16"/>
+        <use href="#u-hatamoto" x="1220" y="380" width="80" height="106" transform="rotate(-20 1260 433)" opacity=".15"/>
+      </g>
+      <!-- 墨溅 -->
+      <g filter="url(#inkBleed)" opacity=".7">
+        <ellipse cx="200" cy="500" rx="40" ry="25" fill="var(--vermilion-dark)"/>
+        <ellipse cx="400" cy="520" rx="45" ry="28" fill="var(--vermilion-dark)"/>
+        <ellipse cx="600" cy="510" rx="38" ry="24" fill="var(--vermilion-dark)"/>
+        <ellipse cx="830" cy="525" rx="42" ry="26" fill="var(--vermilion-dark)"/>
+        <ellipse cx="1050" cy="510" rx="40" ry="25" fill="var(--vermilion-dark)"/>
+        <ellipse cx="1270" cy="520" rx="44" ry="27" fill="var(--vermilion-dark)"/>
+      </g>
+      <g font-family="var(--serif)" font-size="18" fill="var(--ink-deep)" letter-spacing="3" text-anchor="middle">
+        <text x="190" y="640">山県昌景</text>
+        <text x="390" y="650">内藤昌豊</text>
+        <text x="590" y="645">土屋昌次</text>
+        <text x="820" y="655">馬場信春</text>
+        <text x="1040" y="645">原昌胤</text>
+        <text x="1260" y="650">真田信綱</text>
+      </g>
+      <text x="480" y="180" font-size="34" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold" letter-spacing="10">宿将凋零</text>
+      <text x="500" y="230" font-size="16" fill="var(--text-mute)" font-family="var(--serif)" letter-spacing="3">信玄を支えた老臣たち、一日で戦場に倒る</text>
+    </g>
+
+    <!-- 特写10：溃退 -->
+    <g class="scene s10">
+      <rect width="1600" height="1000" fill="var(--paper)" opacity=".9"/>
+      <g style="color:var(--takeda)">
+        <use href="#u-defeat" x="200" y="400" width="70" height="94"/>
+        <use href="#u-defeat" x="320" y="450" width="70" height="94"/>
+        <use href="#u-defeat" x="450" y="380" width="70" height="94"/>
+        <use href="#u-defeat" x="580" y="460" width="70" height="94"/>
+        <use href="#u-defeat" x="250" y="600" width="65" height="88"/>
+        <use href="#u-defeat" x="400" y="620" width="65" height="88"/>
+        <use href="#u-defeat" x="550" y="590" width="65" height="88"/>
+        <use href="#u-defeat" x="700" y="640" width="65" height="88"/>
+      </g>
+      <g filter="url(#smoke)" opacity=".4">
+        <ellipse cx="400" cy="500" rx="300" ry="120" fill="var(--ink-mist)"/>
+      </g>
+      <g stroke="var(--ink-mid)" stroke-width="2" fill="none" opacity=".5">
+        <path d="M900 500 Q1100 500 1500 480" stroke-dasharray="4 8"/>
+        <path d="M900 600 Q1100 620 1500 640" stroke-dasharray="4 8"/>
+      </g>
+      <text x="540" y="180" font-size="36" fill="var(--ink-deep)" font-family="var(--serif)" font-weight="bold" letter-spacing="10">総崩 · 酉刻潰走</text>
+      <text x="560" y="230" font-size="17" fill="var(--vermilion-dark)" font-family="var(--serif)" letter-spacing="3">死傷逾万 · 勝頼僅三千逃信濃</text>
+    </g>
+  </svg>
+
+  <canvas class="particles"></canvas>
+</main>
+
+<!-- ============ 史料解说 ============ -->
+<aside class="commentary">
+  <div class="commentary-head">
+    <div class="c-jp" id="cJp">序</div>
+    <div class="c-title" id="cTitle">天正三年之春</div>
+    <div class="c-date" id="cDate">1575 春</div>
+  </div>
+  <div class="c-body" id="cBody"></div>
+</aside>
+
+<!-- ============ 时间轴 ============ -->
+<nav class="timeline">
+  <div class="tl-top">
+    <button class="tl-btn" id="playBtn" title="播放/暂停 (Space)">❚❚</button>
+    <button class="tl-btn" id="prevBtn" title="上一节点 (←)">◀</button>
+    <button class="tl-btn" id="nextBtn" title="下一节点 (→)">▶</button>
+    <div class="tl-now" id="tlNow"><b>1</b> / 12 · 序：天正三年之春</div>
+  </div>
+  <div class="tl-track" id="tlTrack">
+    <div class="tl-rail"></div>
+    <div class="tl-fill" id="tlFill"></div>
+    <div class="tl-nodes" id="tlNodes"></div>
+  </div>
+</nav>
+
+<!-- ============ 图例 ============ -->
+<footer class="legend">
+  <div class="lg-group"><span class="lg-kamon">木瓜</span><span class="lg-sw" style="background:var(--oda)"></span>織田</div>
+  <div class="lg-group"><span class="lg-kamon">三葵</span><span class="lg-sw" style="background:var(--tokugawa)"></span>徳川</div>
+  <div class="lg-group"><span class="lg-kamon">武田菱</span><span class="lg-sw" style="background:var(--takeda)"></span>武田</div>
+  <div class="lg-group"><span class="lg-sw" style="background:var(--vermilion)"></span>朱 · 点睛</div>
+  <div class="lg-group">兵种：鉄砲·槍·弓·騎馬·旗本</div>
+  <div class="lg-group"><span class="lg-stars">★★★</span>信長公記</div>
+  <div class="lg-group"><span class="lg-stars">★★</span>甲陽軍鑑・甫庵</div>
+  <div class="lg-group"><span class="lg-stars">★</span>合戦図屏風</div>
+</footer>
+
+<script>
+/* ============ 12 节点数据 ============ */
+const NODES = [
+  {title:"天正三年之春",jp:"序",date:"1575 春",dur:9,
+   body:"武田勝頼承父信玄之業，然威望未固。欲於三河遠江立功以鎮家中，遂興兵西向。〔《甲陽軍鑑》〕"},
+  {title:"長篠籠城",jp:"囲",date:"1575.4.21",dur:9,
+   body:"勝頼率約一萬五千圍長篠城。奥平信昌（貞昌）以約五百據守，寒狭川與大野川合流之要害，孤城抗萬軍。〔《信長公記》〕"},
+  {title:"鳥居強右衛門",jp:"援",date:"5.13–5.15",dur:12,closeup:true,
+   body:"城兵鳥居強右衛門突圍奔岡崎求援，折返為武田所擒。武田令其向城呼『援軍不至』，彼反高呼『援軍數日內至』，遂遭磔刑。忠義典範。〔《信長公記》最詳，軍記有脚色〕"},
+  {title:"聯軍集結",jp:"陣",date:"5.13",dur:9,
+   body:"信長自岐阜出兵約三萬，與德川八千合流，計約三萬八千。五月十八日抵設樂原，連吾川西岸布陣。〔《信長公記》〕"},
+  {title:"設楽原防馬柵",jp:"柵",date:"5.18",dur:12,closeup:true,
+   body:"連吾川西岸築三重防馬柵，集中約三千挺鉄砲於柵後。所謂『鉄砲三段撃ち』通說出《甫庵信長記》；同時代《信長公記》僅載組織運用，無『三列交替』具體步驟——其要在火力系統化，而非神化。"},
+  {title:"鳶ヶ巣山夜襲",jp:"襲",date:"5.20深夜–5.21卯刻",dur:12,closeup:true,
+   body:"酒井忠次率別働隊約二千至四千（含信長撥鉄砲五百），山中潛行，於二十一日早曉奇襲鳶ヶ巣山砦。砦為武田包圍長篠之要，亦護勝頼退路，一擊斷其聯絡與歸途。〔《信長公記》〕"},
+  {title:"卯刻進兵",jp:"戦",date:"5.21 卯刻(6:00)",dur:9,
+   body:"二十一日卯刻，武田先鋒自才神丘陵本陣西進，渡連吾川，決戰開始。〔《信長公記》〕"},
+  {title:"山県赤備突撃",jp:"砲",date:"約7:00",dur:13,closeup:true,
+   body:"山県昌景率赤備突擊德川方面，為柵所阻，鉄砲齊射之下人馬倒斃。山県昌景朱具足戰死柵前。此為長篠最烈之瞬。〔《信長公記》《甫庵信長記》〕"},
+  {title:"連波攻勢",jp:"波",date:"7:00–14:00",dur:9,
+   body:"武田信廉、小幡信貞、武田信豊等諸隊波状攻擊，皆消耗於柵前鉄砲。五波攻勢，兵力漸枯。〔《信長公記》〕"},
+  {title:"名將隕落",jp:"亡",date:"午後",dur:12,closeup:true,
+   body:"山県昌景、内藤昌豊、土屋昌次、馬場信春、原昌胤、真田信綱、真田昌輝等信玄宿將相繼戰死。一日之間，武田家臣團之核盡喪。〔《信長公記》〕"},
+  {title:"酉刻潰敗",jp:"崩",date:"5.21 酉刻",dur:11,closeup:true,
+   body:"酉刻武田軍總崩，死傷逾萬。勝頼僅率約三千退回信濃。信玄以來之精強，一日摧折。〔《信長公記》〕"},
+  {title:"武田之亡",jp:"終",date:"1575→1582",dur:10,
+   body:"長篠之敗非即亡，然武田衰頽之勢已成。天正十年（1582）二月織田德川北條三方面侵攻，三月十一日勝頼於天目山自刃，甲斐源氏名門武田終焉。"},
+];
+
+const KAMON = ['序','囲','援','陣','柵','襲','戦','砲','波','亡','崩','終'];
+const state = { idx:0, playing:true, t:0, last:0 };
+
+/* ============ 渲染节点 ============ */
+const $ = id => document.getElementById(id);
+function renderNode(i){
+  document.body.setAttribute('data-node', i);
+  const n = NODES[i];
+  const cmt = document.querySelector('.commentary');
+  cmt.classList.add('fading');
+  setTimeout(()=>{
+    $('cJp').textContent = n.jp;
+    $('cTitle').textContent = n.title;
+    $('cDate').textContent = n.date;
+    $('cBody').innerHTML = n.body;
+    cmt.classList.remove('fading');
+  }, 350);
+  $('tlNow').innerHTML = `<b>${i+1}</b> / 12 · ${n.title}`;
+  // 特写场景切换
+  const cu = document.querySelector('svg.closeup');
+  cu.setAttribute('data-scene', n.closeup ? 't'+i : 't0');
+  // 节点高亮
+  document.querySelectorAll('.tl-node').forEach((el,k)=>{
+    el.classList.toggle('cur', k===i);
+  });
+}
+
+/* ============ 时间轴节点构建 ============ */
+const tlNodes = $('tlNodes');
+NODES.forEach((n,i)=>{
+  const el = document.createElement('div');
+  el.className = 'tl-node' + (i===0?' cur':'');
+  el.innerHTML = `<span class="tl-kamon">${KAMON[i]}</span>`;
+  el.title = (i+1)+'. '+n.title;
+  el.addEventListener('click', ()=>{ state.idx=i; state.t=0; renderNode(i); });
+  tlNodes.appendChild(el);
+});
+
+/* ============ 主循环 ============ */
+function loop(ts){
+  if(!state.last) state.last = ts;
+  const dt = ts - state.last; state.last = ts;
+  if(state.playing && !document.hidden){
+    state.t += dt / (NODES[state.idx].dur*1000);
+    if(state.t >= 1){
+      state.t = 0;
+      state.idx = (state.idx+1) % NODES.length;
+      renderNode(state.idx);
+    }
+  }
+  // 进度条
+  const total = NODES.length;
+  const prog = (state.idx + state.t) / total;
+  $('tlFill').style.width = (prog*100)+'%';
+  // 粒子（仅特写节点）
+  if(NODES[state.idx].closeup) drawParticles(dt);
+  rafId = requestAnimationFrame(loop);
+}
+let rafId;
+requestAnimationFrame(loop);
+
+/* ============ 交互 ============ */
+$('playBtn').addEventListener('click', ()=>{ state.playing = !state.playing; $('playBtn').textContent = state.playing?'❚❚':'▶'; });
+$('prevBtn').addEventListener('click', ()=>{ state.idx = (state.idx-1+NODES.length)%NODES.length; state.t=0; renderNode(state.idx); });
+$('nextBtn').addEventListener('click', ()=>{ state.idx = (state.idx+1)%NODES.length; state.t=0; renderNode(state.idx); });
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space'){ e.preventDefault(); $('playBtn').click(); }
+  else if(e.code==='ArrowLeft'){ $('prevBtn').click(); }
+  else if(e.code==='ArrowRight'){ $('nextBtn').click(); }
+});
+
+/* 拖拽游标 */
+const track = $('tlTrack');
+let dragging = false;
+function trackTo(clientX){
+  const r = track.getBoundingClientRect();
+  const p = Math.max(0, Math.min(1, (clientX - r.left)/r.width));
+  const i = Math.floor(p * NODES.length);
+  state.idx = Math.min(NODES.length-1, i);
+  state.t = (p*NODES.length) - state.idx;
+  renderNode(state.idx);
+}
+track.addEventListener('pointerdown', e=>{ dragging=true; state.playing=false; $('playBtn').textContent='▶'; trackTo(e.clientX); });
+window.addEventListener('pointermove', e=>{ if(dragging) trackTo(e.clientX); });
+window.addEventListener('pointerup', ()=>{ dragging=false; });
+
+/* ============ 粒子系统（特写场景火星/烟尘） ============ */
+const canvas = document.querySelector('canvas.particles');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){
+  canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+}
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+const pool = []; const POOL = 60;
+for(let i=0;i<POOL;i++) pool.push({x:0,y:0,vx:0,vy:0,life:0,max:1,size:2,hue:30,active:false});
+let pIdx = 0;
+function spawn(){
+  const p = pool[pIdx]; pIdx = (pIdx+1)%POOL;
+  p.x = Math.random()*canvas.width;
+  p.y = canvas.height*0.55 + Math.random()*canvas.height*0.3;
+  p.vx = (Math.random()-0.5)*0.6;
+  p.vy = -Math.random()*1.4 - 0.4;
+  p.life = 0; p.max = 60 + Math.random()*60;
+  p.size = 1.5 + Math.random()*2.5;
+  p.hue = Math.random()<0.5 ? 18 : 38;
+  p.active = true;
+}
+function drawParticles(dt){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(Math.random()<0.5) spawn();
+  ctx.globalCompositeOperation = 'lighter';
+  for(const p of pool){
+    if(!p.active) continue;
+    p.life += 1; p.x += p.vx; p.y += p.vy; p.vy *= 0.99;
+    if(p.life > p.max){ p.active=false; continue; }
+    const a = 1 - p.life/p.max;
+    const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*3);
+    g.addColorStop(0, `hsla(${p.hue},85%,60%,${a*0.9})`);
+    g.addColorStop(1, `hsla(${p.hue},85%,40%,0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.size*3,0,7); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ============ 鼠标视差（地图层） ============ */
+const mapSvg = document.querySelector('svg.map');
+let mx=0,my=0,cx=0,cy=0;
+window.addEventListener('mousemove', e=>{
+  mx = (e.clientX/window.innerWidth - 0.5);
+  my = (e.clientY/window.innerHeight - 0.5);
+});
+(function parallax(){
+  cx += (mx-cx)*0.06; cy += (my-cy)*0.06;
+  mapSvg.style.transform = `translate3d(${cx*-14}px, ${cy*-10}px, 0)`;
+  requestAnimationFrame(parallax);
+})();
+
+/* 隐藏标签暂停 */
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden){} });
+
+/* 初始渲染 */
+renderNode(0);
+</script>
+</body>
+</html>
