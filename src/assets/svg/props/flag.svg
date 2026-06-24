@@ -1,0 +1,5 @@
+<!-- 旗指物 -->
+<symbol id="flag" viewBox="0 0 20 60">
+  <line x1="3" y1="58" x2="3" y2="2" stroke="var(--ink-deep)" stroke-width="1.4"/>
+  <path d="M3 6 L18 8 L17 28 L3 26 Z" fill="currentColor" fill-opacity=".55" stroke="var(--ink-deep)" stroke-width="0.8" filter="url(#inkBleedSoft)"/>
+</symbol>

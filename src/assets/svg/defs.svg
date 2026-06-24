@@ -1,0 +1,56 @@
+<!-- 滤镜库 + 渐变库（长篠之战 v2.0 美术资源） -->
+<defs>
+  <!-- 水墨晕染滤镜 -->
+  <filter id="inkBleed" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="3" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="18"/>
+  </filter>
+  <filter id="inkBleedSoft" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="9"/>
+  </filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="smoke" x="-50%" y="-50%" width="200%" height="200%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="11" result="t">
+      <animate attributeName="seed" from="11" to="14" dur="8s" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="30"/>
+    <feGaussianBlur stdDeviation="2"/>
+  </filter>
+  <filter id="fireGlow" x="-100%" y="-100%" width="300%" height="300%">
+    <feGaussianBlur stdDeviation="4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="paperGrain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5"/>
+    <feColorMatrix values="0 0 0 0 0.79 0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 0.12 0"/>
+  </filter>
+  <filter id="sealRough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+
+  <!-- 渐变 -->
+  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5d6b7a" stop-opacity=".5"/>
+    <stop offset=".5" stop-color="#7d8a99" stop-opacity=".7"/>
+    <stop offset="1" stop-color="#5d6b7a" stop-opacity=".5"/>
+  </linearGradient>
+  <radialGradient id="fireRad" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#e85a3c"/>
+    <stop offset=".4" stop-color="#c0392b"/>
+    <stop offset="1" stop-color="#8e2a20" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="duskRad" cx=".5" cy=".3" r=".8">
+    <stop offset="0" stop-color="#e8a070"/>
+    <stop offset=".5" stop-color="#c0684a"/>
+    <stop offset="1" stop-color="#3d2820"/>
+  </radialGradient>
+  <radialGradient id="nightRad" cx=".5" cy=".2" r=".9">
+    <stop offset="0" stop-color="#1a1820"/>
+    <stop offset="1" stop-color="#060608"/>
+  </radialGradient>
+</defs>

@@ -1,0 +1,8 @@
+<!-- 砦 -->
+<symbol id="fort" viewBox="0 0 50 50">
+  <path d="M8 44 L8 24 L14 24 L14 16 L36 16 L36 24 L42 24 L42 44 Z"
+    fill="none" stroke="var(--ink-deep)" stroke-width="1.8" filter="url(#inkBleedSoft)"/>
+  <line x1="14" y1="16" x2="14" y2="10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+  <line x1="36" y1="16" x2="36" y2="10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+  <path d="M14 10 L36 10" stroke="var(--ink-deep)" stroke-width="1.2"/>
+</symbol>

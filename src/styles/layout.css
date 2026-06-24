@@ -1,0 +1,48 @@
+/* ============ 全局重置 ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:var(--serif);color:var(--text)}
+
+/* ============ Grid 布局 ============ */
+.app{position:relative;display:grid;
+  grid-template-rows:auto 1fr auto auto;
+  grid-template-columns:1fr 320px;
+  grid-template-areas:
+    "header header"
+    "stage commentary"
+    "timeline timeline"
+    "legend legend";
+}
+
+/* ============ 纸纹背景 z0 ============ */
+.bg-paper{position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(201,184,148,.25), transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(180,160,120,.18), transparent 55%),
+    var(--paper);
+}
+.bg-paper::after{content:"";position:absolute;inset:0;opacity:.06;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.79 0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ============ z-index 分层 ============ */
+.bg-paper{z-index:0}
+.stage{z-index:20}
+.closeup-layer{z-index:21}
+canvas.particles{z-index:22}
+.commentary{z-index:25}
+.title,.timeline,.legend{z-index:30}
+
+/* ============ 主舞台 ============ */
+main.stage{grid-area:stage;position:relative;overflow:hidden;border-right:1px solid rgba(20,17,13,.12);}
+main.stage svg.map,main.stage svg.closeup-layer{position:absolute;inset:0;width:100%;height:100%;}
+svg.closeup-layer{opacity:0;pointer-events:none;transition:opacity 1s ease;}
+svg.closeup-layer.active{opacity:1;}
+canvas.particles{position:absolute;inset:0;pointer-events:none;}
+
+/* ============ 响应式 ============ */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto auto;
+    grid-template-areas:"header" "stage" "commentary" "timeline" "legend";}
+  .commentary{max-height:180px;border-left:none;border-top:1px solid rgba(20,17,13,.12);}
+  .stage{border-right:none;}
+}

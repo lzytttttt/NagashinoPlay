@@ -1,0 +1,10 @@
+/* ============ :root 浮世绘水墨色板 ============ */
+:root{
+  --paper:#ece2cf; --paper-dark:#d9ccb0; --paper-warp:#c9b894;
+  --ink-deep:#14110d; --ink-mid:#3d3830; --ink-light:#7a7268; --ink-mist:#b8ad9c;
+  --vermilion:#c0392b; --vermilion-dark:#8e2a20; --vermilion-bright:#e85a3c;
+  --gold:#b08d57;
+  --oda:#2c4a6b; --tokugawa:#3a5f47; --takeda:#9e2b25;
+  --river:#5d6b7a; --text:#2a2018; --text-mute:#6b5d48;
+  --serif:Georgia,'Times New Roman','Songti SC','STSong',serif;
+}
